@@ -1252,3 +1252,9 @@ not add the same count to Home's card without asking — Home states its own win
 Calendar-day arithmetic only (`differenceInCalendarDays`), never a millisecond division: a
 DST shift must not turn 24 into 23. Singular for one day, and no parenthetical when the
 span is not positive — "(0 days)" is noise, not information.
+
+Stated as exact days, not a "x months, y weeks, z days" compound. On 2026-12-14 the owner was
+offered the full compound, a two-unit form and a hybrid (days under ~90, coarse beyond) and
+chose exact days. A compound degenerates below a month — "0 days" tails and two legitimate
+spellings of one span, since months are not fixed lengths — and the long string wraps on a
+phone. Revisit only if spans pass roughly a year, and then prefer the hybrid over the compound.
