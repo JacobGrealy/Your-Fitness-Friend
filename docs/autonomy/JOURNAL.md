@@ -2553,3 +2553,26 @@ Gates: ./scripts/gates.sh green — 503 backend, 559 frontend across 93 suites, 
 layout, uploads, tooling. Mobile browser probe on the Vite dev server: no "last N days", no
 "trending", no "holding steady" anywhere in the page text; the projection and since-start lines
 still render. Static assets only — no restart.
+
+## FF-0139 — Progress says how long the owner has been tracking
+
+Owner: "In the progress page, I want the 'since <date>', to be followed by '(X days)'."
+The caption under "vs. Starting Weight" in `frontend/src/pages/Weight/WeightHistory.tsx`
+read `since {startDateLabel}`; it now reads `since Dec 2 (12 days)`.
+The reference point was put to the owner before any code was written, and they chose
+**today** over the newest weigh-in, so the number keeps moving as the days pass.
+Counted with `differenceInCalendarDays` between `todayLocal()` and `sinceStart.startDay`,
+not a millisecond division — a DST shift must not turn 24 into 23. Singular for one day,
+and no parenthetical at all when the span is not positive, so the line never reads
+"(0 days)". The caption is one template string on purpose: JSX drops the newline between
+two children, so `since {label}` followed by a separate count node would render as
+"since Dec 2(12 days)".
+`frontend/tests/pages/WeightHistory.start.test.tsx` pins the clock to Oct 25 2026 and
+covers an 8-day span, a 1-day span and a same-day first weigh-in; both count assertions
+fail against the pre-change page.
+Gates: ./scripts/gates.sh green — 503 backend, 562 frontend across 93 suites, tsc, smoke,
+layout, uploads, tooling. Browser probe (Vite dev server, every /api/** mocked, 390x740):
+"since Dec 2 (12 days)", the singular for a 1-day span, no parenthetical when the first
+weigh-in is today, FF-0138's removed labels still absent, the projection intact, no page
+errors. Static assets only — no restart. Build index-B0dNU4XZ.js, commits e4a78db →
+a8d14b3 → 9618488.

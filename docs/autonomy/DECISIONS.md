@@ -1240,3 +1240,15 @@ card and the projected goal date; it no longer carries the `last 7 days` caption
 Home keeps its own 7-day trend line and window wording — do not "restore consistency" by
 deleting Home's, and do not bring the badge back to Progress. The projection under "On track
 for" is unaffected: it still discloses which source it used, "(your trend)" or "(your goal)".
+
+## FF-0139 — A span is stated in days, counted to today
+
+"since <date>" under Progress' "vs. Starting Weight" is followed by "(X days)", where X is
+whole calendar days from the first weigh-in to **today**. The owner picked that reference
+when asked, over counting to the newest weigh-in: the caption answers "how long have I been
+doing this", and a count that stops growing until the next weigh-in would read as part of
+the measurement rather than of the habit. Do not switch it to the newest weigh-in, and do
+not add the same count to Home's card without asking — Home states its own window.
+Calendar-day arithmetic only (`differenceInCalendarDays`), never a millisecond division: a
+DST shift must not turn 24 into 23. Singular for one day, and no parenthetical when the
+span is not positive — "(0 days)" is noise, not information.
