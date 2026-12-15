@@ -2576,3 +2576,23 @@ layout, uploads, tooling. Browser probe (Vite dev server, every /api/** mocked, 
 weigh-in is today, FF-0138's removed labels still absent, the projection intact, no page
 errors. Static assets only — no restart. Build index-B0dNU4XZ.js, commits e4a78db →
 a8d14b3 → 9618488.
+
+## FF-0140 — The on-track projection reads eight weeks, not four
+
+Owner: the "On track for" date felt under-predicted — "I've routinely lost ~2 pounds per
+week on average." Their live data agreed: -1.99 lb/week over 56 days against -1.57 over
+the most recent 28, and the card was quoting the 28-day least-squares fit (-1.60). The
+first month of the history (Oct 17 -> Oct 18, 264.7 -> 259.3) is water weight, which is
+why the window stops at 56 rather than 90.
+`TREND_WINDOW_DAYS` in `frontend/src/utils/goalEta.ts` is 56 now. Everything around it is
+unchanged: the >=3-point and >=7-day-span guards, the 0.2 lb/week noise floor, the
+direction check, the Profile-goal fallback and the 730-day horizon.
+`frontend/tests/utils/goalEta.test.ts` pins both edges with three-point histories: a
+54-day-old weigh-in must be fitted, a 70-day-old one must still be dropped. The inclusion
+test fails against the old 28-day window.
+Gates: ./scripts/gates.sh green — 503 backend, 564 frontend across 93 suites, tsc, smoke,
+layout, uploads, tooling. Browser probe (Vite dev server, every /api/** mocked, 390x740)
+on a slow-then-fast history: the card quotes 2.1 lb/week (your trend) and Jan 17, 2027,
+where the four-week fit would have said 3.2 and a date about six weeks earlier; the
+since-days caption and the projection's source label are intact.
+Static assets only — no restart. Build index-Ezy336zL.js, commits b62e8d7 -> 14dfb5f -> c9aad01.

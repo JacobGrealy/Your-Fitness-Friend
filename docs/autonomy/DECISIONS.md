@@ -1258,3 +1258,16 @@ offered the full compound, a two-unit form and a hybrid (days under ~90, coarse 
 chose exact days. A compound degenerates below a month — "0 days" tails and two legitimate
 spellings of one span, since months are not fixed lengths — and the long string wraps on a
 phone. Revisit only if spans pass roughly a year, and then prefer the hybrid over the compound.
+
+## FF-0140 — A projection quotes the sustained pace, not the last month
+
+The on-track trend fit uses an **eight-week** window. A four-week fit answers "what did the
+last month do", which on a history with plateaus re-aims the projected date every slow
+week; the owner asked for the pace they sustain, and 56 days is that on their data
+(-1.99 lb/week vs -1.60). The ceiling is deliberate too: the first month of a weigh-in
+history often holds water-weight loss (5.4 lbs in one day here), so a 90-day window would
+quote a rate nobody is sustaining. If the owner's regime changes — illness, medication, a
+real plateau — expect the card to lag up to eight weeks; that is the trade they chose, not
+a bug. Do not "fix" it by blending the Profile goal into the trend: the source label exists
+because the two answer different questions, and the goal rate is a plan while the trend is
+a measurement.
