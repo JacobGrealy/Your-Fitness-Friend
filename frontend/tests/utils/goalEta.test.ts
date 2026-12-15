@@ -30,6 +30,31 @@ describe('observed trend', () => {
     const old = [{ weight: 230, recorded_at: '2026-06-01T12:00:00Z' }]
     expect(observedRateLbsPerWeek([...old, ...drift(200, -1, 4, 2)], NOW)).toBeNull()
   })
+
+  // FF-0140: the window is eight weeks. These two pin both edges with the smallest history
+  // that can tell them apart — three points, where dropping one leaves two and no fit.
+  const iso = (daysAgo: number) =>
+    new Date(NOW.getTime() - daysAgo * 86_400_000).toISOString()
+
+  it('fits across the whole eight weeks, not the recent four', () => {
+    const sixWeeksOld = { weight: 260, recorded_at: iso(54) }
+    const rest = [
+      { weight: 208, recorded_at: iso(26) },
+      { weight: 200, recorded_at: iso(0) },
+    ]
+
+    expect(observedRateLbsPerWeek([sixWeeksOld, ...rest], NOW)).not.toBeNull()
+  })
+
+  it('still drops weigh-ins older than the window', () => {
+    const tenWeeksOld = { weight: 260, recorded_at: iso(70) }
+    const rest = [
+      { weight: 208, recorded_at: iso(26) },
+      { weight: 200, recorded_at: iso(0) },
+    ]
+
+    expect(observedRateLbsPerWeek([tenWeeksOld, ...rest], NOW)).toBeNull()
+  })
 })
 
 describe('goal ETA (FF-0026)', () => {

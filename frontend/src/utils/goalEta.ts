@@ -3,7 +3,7 @@
  *
  * Two sources, in order of trust:
  *
- * 1. **The logged trend** — a least-squares slope over the last few weeks of
+ * 1. **The logged trend** — a least-squares slope over the last eight weeks of
  *    weigh-ins. This is what the body is actually doing.
  * 2. **The configured weekly goal** — what the user asked for, when the trend is
  *    flat, moving the wrong way, or too short to fit a line to.
@@ -29,7 +29,11 @@ export interface GoalEta {
   source: 'trend' | 'goal'
 }
 
-const TREND_WINDOW_DAYS = 28
+// Eight weeks, not four (FF-0140). A 28-day fit lives inside whatever month is recent and
+// re-aims the whole projection when one slow week lands in it; the owner's sustained pace
+// only shows up over 56. Not wider: the first month of a history can be water weight, and
+// a ninety-day window reaches back over it.
+const TREND_WINDOW_DAYS = 56
 const MIN_TREND_DAYS = 7
 const MIN_TREND_POINTS = 3
 /** Below this the line is noise, not progress. */
