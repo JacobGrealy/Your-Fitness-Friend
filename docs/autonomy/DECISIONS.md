@@ -1271,3 +1271,17 @@ real plateau — expect the card to lag up to eight weeks; that is the trade the
 a bug. Do not "fix" it by blending the Profile goal into the trend: the source label exists
 because the two answer different questions, and the goal rate is a plan while the trend is
 a measurement.
+
+## FF-0141 — The chart's axis follows the selected overlays, not the data alone
+
+The Progress chart's x domain is the rendered rows' extent, plus — only while a selected
+overlay's threshold lies ahead of the fitted line — enough weekly rows to reach the day the
+line meets it. Capped at the projection's own 730-day horizon, and with several overlays
+selected the axis covers the furthest crossing. This is the one place the axis may leave
+the data: the owner asked to see the meeting point, and an axis stopping at the last
+weigh-in would hide exactly what the goal line is for. Two guards keep it honest — a
+crossing beyond the horizon is not drawn (a two-year projection is not worth squashing the
+data for), and a crossing already behind the last weigh-in changes nothing. The trend line
+always spans the full rendered range and is drawn whether or not any overlay is selected;
+the tooltip never quotes the fitted value in place of a weigh-in. Do not "restore" a
+data-only axis: the extension is the feature.

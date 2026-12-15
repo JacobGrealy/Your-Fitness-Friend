@@ -2596,3 +2596,26 @@ on a slow-then-fast history: the card quotes 2.1 lb/week (your trend) and Jan 17
 where the four-week fit would have said 3.2 and a date about six weeks earlier; the
 since-days caption and the projection's source label are intact.
 Static assets only — no restart. Build index-Ezy336zL.js, commits b62e8d7 -> 14dfb5f -> c9aad01.
+
+## FF-0141 — The Progress chart draws the line it projects from
+
+Owner: show the trend line on the graph without changing the x extents — amended mid-ticket
+to: when a selected overlay (goal, healthy-band start, overweight, obese) lies ahead of the
+line, extend the axis out to the day the line meets that threshold.
+`goalEta.ts` now exposes the fit as `observedTrend` (slope plus `weightAt` and
+`dayAtWeight`), and `observedRateLbsPerWeek` is a wrapper over it, so the drawn line and
+the card's rate are one computation. `WeightChartWithGoal` moved AreaChart → ComposedChart
+and renders a dashed grey series over the rows; the x axis is numeric over local-midnight
+ms with the domain exactly the rendered rows, and `buildChartRows` appends weekly
+weightless rows — capped at the projection's 730-day horizon, furthest selected threshold
+wins — when a crossing lies ahead. The last row lands on the crossing, so the line meets
+the threshold at the axis edge instead of stopping short of it. The tooltip quotes the
+weigh-in or stays silent, never the fitted value.
+Gates: ./scripts/gates.sh green — 503 backend, 571 frontend across 94 suites, tsc, smoke,
+layout, uploads, tooling. Browser probe (390x740, every /api/** mocked): goal on extends the
+axis to the line's crossing (Jan 23) with the dashed line meeting the green goal line at
+the edge; obese on extends further (Feb 04); both off returns the axis to the last weigh-in
+with the line still drawn; the card and the since-days caption untouched, no page errors.
+Geometry is covered by `buildChartRows` tests and `dayAtWeight` round trips, because jsdom
+cannot render recharts. Static assets only — no restart. Build index-B3K0xjAr.js, commits
+b8a80bc -> 0913bc2 -> 91ebde3.
