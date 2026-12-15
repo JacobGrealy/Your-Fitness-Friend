@@ -78,6 +78,47 @@ describe('Progress vs starting weight (FF-0090)', () => {
   })
 })
 
+// FF-0139: the caption also says how long the owner has been tracking, counted to today.
+describe('days since the first weigh-in (FF-0139)', () => {
+  // The count runs to today, so these tests pin the clock instead of the calendar: Oct 25
+  // 2026, local, mid-morning so no timezone can move the day under them.
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 9, 25, 9, 0, 0) })
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('says how many days have passed since the first weigh-in', () => {
+    mount()   // first weigh-in Oct 17, newest Oct 19
+
+    expect(screen.getByText('since Oct 17 (8 days)')).toBeInTheDocument()
+  })
+
+  it('uses the singular for a single day', () => {
+    mount({
+      logs: [
+        { id: '2', weight: 257.5, recorded_at: '2026-10-25T00:00:00', notes: null, photo_url: null },
+        { id: '1', weight: 259.0, recorded_at: '2026-10-24T00:00:00', notes: null, photo_url: null },
+      ],
+    })
+
+    expect(screen.getByText('since Oct 24 (1 day)')).toBeInTheDocument()
+  })
+
+  it('omits the count when the first weigh-in is today', () => {
+    mount({
+      logs: [
+        { id: '2', weight: 257.5, recorded_at: '2026-10-25T00:00:00', notes: null, photo_url: null },
+        { id: '1', weight: 259.0, recorded_at: '2026-10-25T00:00:00', notes: null, photo_url: null },
+      ],
+    })
+
+    expect(screen.getByText('since Oct 25')).toBeInTheDocument()
+    expect(screen.queryByText(/\(\d+ days?\)/)).not.toBeInTheDocument()
+  })
+})
+
 describe('same-day ordering on Progress (FF-0090)', () => {
   it('treats the later of two same-day weigh-ins as current', () => {
     // Both share a midnight timestamp, so only the id says which came second. The card must
