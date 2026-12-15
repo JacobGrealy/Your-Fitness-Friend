@@ -1,4 +1,4 @@
-import { format } from 'date-fns'
+import { differenceInCalendarDays, format } from 'date-fns'
 import { todayLocal } from '@/utils/localDate'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -106,6 +106,24 @@ export default function WeightHistory() {
   const startDateLabel = sinceStart
     ? format(new Date(`${sinceStart.startDay}T00:00:00`), 'MMM d')
     : ''
+  // How long the owner has been tracking, counted to today so the caption keeps moving as
+  // the days pass (FF-0139). Calendar days, not elapsed milliseconds: a DST shift must not
+  // turn 24 into 23.
+  const daysSinceStart = sinceStart
+    ? differenceInCalendarDays(
+        new Date(`${todayLocal()}T00:00:00`),
+        new Date(`${sinceStart.startDay}T00:00:00`)
+      )
+    : 0
+  // One string on purpose: JSX drops the newline between two children, so "since {label}"
+  // followed by a separate count node would render as "since Oct 17(8 days)".
+  const sinceLabel = sinceStart
+    ? `since ${startDateLabel}${
+        daysSinceStart > 0
+          ? ` (${daysSinceStart} ${daysSinceStart === 1 ? 'day' : 'days'})`
+          : ''
+      }`
+    : ''
   const startChangePercent = sinceStart && sinceStart.start
     ? ((sinceStart.change / sinceStart.start) * 100).toFixed(1)
     : null
@@ -158,7 +176,7 @@ export default function WeightHistory() {
               <span className="text-sm font-medium" style={{ color: '#757575' }}>
                 vs. Starting Weight
                 <span className="block text-[11px] font-normal" style={{ color: '#9e9e9e' }}>
-                  since {startDateLabel}
+                  {sinceLabel}
                 </span>
               </span>
               <span
