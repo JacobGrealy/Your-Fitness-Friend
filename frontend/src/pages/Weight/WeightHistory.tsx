@@ -19,7 +19,7 @@ import {
   changeSinceStart,
   dayOf,
 } from '@/utils/weightTrend'
-import { estimateGoalEta, formatEtaDate } from '@/utils/goalEta'
+import { estimateGoalEta, formatEtaDate, observedTrend } from '@/utils/goalEta'
 import ThenAndNow from '@/components/weight/ThenAndNow'
 import WeightTimelapse from '@/components/weight/WeightTimelapse'
 
@@ -65,6 +65,10 @@ export default function WeightHistory() {
     const lines = bmiThresholds(user?.height ?? null)
     return lines.healthyLow === null ? null : lines
   }, [user?.height])
+
+  // The fitted line the "On track for" card quotes; the chart draws the same line, so the
+  // two can never disagree (FF-0141).
+  const trendFit = useMemo(() => observedTrend(logs), [logs])
 
   const handleChartToggle = useCallback((next: ChartToggleState) => {
     setChartToggles(next)
@@ -230,6 +234,7 @@ export default function WeightHistory() {
             height={180}
             goal={chartToggles.goal ? goalWeight : undefined}
             bmi={bmiOverlay}
+            trend={trendFit}
           />
         </div>
       )}

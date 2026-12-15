@@ -38,8 +38,9 @@ const MIN_TREND_DAYS = 7
 const MIN_TREND_POINTS = 3
 /** Below this the line is noise, not progress. */
 const MIN_RATE_LBS_PER_WEEK = 0.2
-/** Beyond two years is a fantasy, not a plan. */
-const MAX_HORIZON_DAYS = 730
+/** Beyond two years is a fantasy, not a plan. Exported: the chart reuses it as the cap on
+ * how far the x axis may extend to meet a selected overlay (FF-0141). */
+export const MAX_HORIZON_DAYS = 730
 
 const WEEKLY_RATES: Record<string, number> = {
   lose_0_5: -0.5,
@@ -50,8 +51,28 @@ const WEEKLY_RATES: Record<string, number> = {
 
 const DAY_MS = 86_400_000
 
-/** Slope of the last few weeks of weigh-ins, in lbs per week. */
-export function observedRateLbsPerWeek(logs: WeightPoint[], now: Date = new Date()): number | null {
+/**
+ * The fitted line behind the projection (FF-0141): the slope plus a way to read the line's
+ * weight on any day, so the chart can draw the same line the card quotes. One definition,
+ * used by both, because a chart line and a card rate that disagree is worse than neither.
+ */
+export interface ObservedTrend {
+  /** Signed slope in lbs per week (negative = losing). */
+  slopeLbsPerWeek: number
+  /**
+   * The fitted weight on a 'YYYY-MM-DD' day. Straight-line extrapolation outside the
+   * window: the chart draws the line edge to edge across the days it shows.
+   */
+  weightAt(day: string): number
+  /**
+   * The 'YYYY-MM-DD' day the fitted line reaches `weight`, or null when the line is flat.
+   * The inverse of weightAt; the chart uses it to find where a selected overlay's threshold
+   * is met (FF-0141).
+   */
+  dayAtWeight(weight: number): string | null
+}
+
+export function observedTrend(logs: WeightPoint[], now: Date = new Date()): ObservedTrend | null {
   const cutoff = now.getTime() - TREND_WINDOW_DAYS * DAY_MS
   const points = logs
     .map((log) => ({ t: new Date(log.recorded_at).getTime(), w: log.weight }))
@@ -68,7 +89,28 @@ export function observedRateLbsPerWeek(logs: WeightPoint[], now: Date = new Date
   const denominator = points.reduce((sum, p) => sum + (p.t - meanT) ** 2, 0)
   if (denominator === 0) return null
 
-  return (numerator / denominator) * 7 * DAY_MS
+  const slopePerMs = numerator / denominator
+  return {
+    slopeLbsPerWeek: slopePerMs * 7 * DAY_MS,
+    weightAt(day: string): number {
+      const [year, month, dayOfMonth] = day.split('-').map(Number)
+      // Local midnight, matching how the rest of the app names a calendar day.
+      const target = new Date(year, (month ?? 1) - 1, dayOfMonth ?? 1).getTime()
+      return meanW + slopePerMs * (target - meanT)
+    },
+    dayAtWeight(weight: number): string | null {
+      if (!Number.isFinite(weight) || slopePerMs === 0) return null
+      const target = meanT + (weight - meanW) / slopePerMs
+      if (!Number.isFinite(target)) return null
+      const date = new Date(target)
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    },
+  }
+}
+
+/** Slope of the last few weeks of weigh-ins, in lbs per week. */
+export function observedRateLbsPerWeek(logs: WeightPoint[], now: Date = new Date()): number | null {
+  return observedTrend(logs, now)?.slopeLbsPerWeek ?? null
 }
 
 /**

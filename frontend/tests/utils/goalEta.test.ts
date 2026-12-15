@@ -1,4 +1,4 @@
-import { estimateGoalEta, observedRateLbsPerWeek, formatEtaDate } from '@/utils/goalEta'
+import { estimateGoalEta, observedRateLbsPerWeek, observedTrend, formatEtaDate } from '@/utils/goalEta'
 
 const NOW = new Date('2026-10-17T12:00:00')
 
@@ -54,6 +54,26 @@ describe('observed trend', () => {
     ]
 
     expect(observedRateLbsPerWeek([tenWeeksOld, ...rest], NOW)).toBeNull()
+  })
+
+  // FF-0141: the chart reads the line's weight on a day, and finds the day a threshold is
+  // met. A history at local midnight makes both directions exact.
+  const MIDNIGHT = new Date(2026, 9, 17)
+  const linear = (perWeek: number) =>
+    [0, 7, 14, 21, 28].map((daysAgo) => ({
+      weight: 200 - (perWeek * daysAgo) / 7,
+      recorded_at: new Date(MIDNIGHT.getTime() - daysAgo * 86_400_000).toISOString(),
+    }))
+
+  it('round-trips a weight to the day the line meets it', () => {
+    const trend = observedTrend(linear(-1), MIDNIGHT)
+    expect(trend).not.toBeNull()
+    expect(trend!.dayAtWeight(204)).toBe('2026-09-19')
+    expect(trend!.weightAt('2026-09-19')).toBeCloseTo(204, 6)
+  })
+
+  it('has no crossing day on a flat line', () => {
+    expect(observedTrend(linear(0), MIDNIGHT)!.dayAtWeight(190)).toBeNull()
   })
 })
 
