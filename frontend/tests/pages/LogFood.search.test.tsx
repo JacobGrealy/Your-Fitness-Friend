@@ -52,6 +52,19 @@ it('shows local matches as you type but requests external results only on Search
   expect(screen.getByRole('button', {name:'Quick Add'})).toBeInTheDocument()
 })
 
+it('opens a saved search result on the pared-down re-add screen (FF-0142)', async () => {
+  mount(); type('apple')
+  fireEvent.click(await screen.findByText('My apple'))
+  // The food's own details are read-only here, exactly as on a recent-food tap: the screen
+  // asks how much, when and which meal, and points elsewhere to edit the food.
+  expect(screen.queryByLabelText('Calories')).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Food Name/)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Brand/)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Barcode/)).not.toBeInTheDocument()
+  expect(screen.getByText(/To edit the food itself/)).toBeInTheDocument()
+  expect(await screen.findByLabelText('Amount eaten amount')).toBeInTheDocument()
+})
+
 it('deduplicates external products already in the local database', async () => {
   searchOpenFoodFacts.mockResolvedValue({results:[{...remote, name:'Same external apple', barcode_id:'123456789012'}], has_more:false, omitted:0})
   mount(); type('apple'); search()
