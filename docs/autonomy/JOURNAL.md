@@ -2619,3 +2619,25 @@ with the line still drawn; the card and the since-days caption untouched, no pag
 Geometry is covered by `buildChartRows` tests and `dayAtWeight` round trips, because jsdom
 cannot render recharts. Static assets only — no restart. Build index-B3K0xjAr.js, commits
 b8a80bc -> 0913bc2 -> 91ebde3.
+
+## FF-0142 — Tapping a saved food from search re-adds it, it does not edit it
+
+Owner: tapping a recent food already showed the pared-down screen, but tapping a saved food
+in search opened the full food editor. `handleFoodTap` in
+`frontend/src/pages/Food/LogFood.tsx` navigated to `/food/log/select/:foodId`; it now goes
+through one `selectSavedFood` helper shared with the recent tap: `?foodId=…&mode=amount`,
+with the last eaten amount prefilled when the food is in the recent window. The screen shows
+the read-only food card, amount, meal, date and photo, and points at "Food details" on a
+diary entry for editing the food itself.
+Unchanged on purpose: Open Food Facts / USDA results and barcode hits keep the full editor —
+those foods are not saved yet, and correcting their nutrition before the first save is the
+point of that screen (FF-0101's rationale is about re-adding, not importing).
+`frontend/tests/pages/LogFood.search.test.tsx` taps the local match and asserts no Calories /
+Food Name / Brand / Barcode input and the amount controls; it fails against the pre-change
+navigation (the old target had no route in that test's router at all). The external-import
+test is untouched and still passes.
+Gates: ./scripts/gates.sh green — 503 backend, 572 frontend across 94 suites, tsc, smoke,
+layout, uploads, tooling. Browser probe (390x740, /api/** mocked): both the search tap and
+the recent tap land on the read-only card with amount prefilled from the last log; no
+nutrition inputs on either. Static assets only — no restart. Build index-DaAQReoU.js,
+commits ec62b34 -> 19efe4e -> 2ec8f93.

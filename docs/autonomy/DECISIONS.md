@@ -1285,3 +1285,14 @@ data for), and a crossing already behind the last weigh-in changes nothing. The 
 always spans the full rendered range and is drawn whether or not any overlay is selected;
 the tooltip never quotes the fitted value in place of a weigh-in. Do not "restore" a
 data-only axis: the extension is the feature.
+
+## FF-0142 — Re-adding a saved food is not editing it, from any entry point
+
+Every tap on a food that already exists in the user's database — recent list or search
+result — lands on the amount-only screen: read-only food card, amount, meal, date, photo.
+The full editor (name, brand, calories, macros, serving size, barcode) is reserved for foods
+that do not exist yet: Open Food Facts and USDA results and barcode hits, where accepting or
+correcting the nutrition before the first save is the point. Editing a saved food's details
+stays a deliberate act from a diary entry ("Food details"), never a side effect of logging it
+again. One navigation helper (`selectSavedFood`) serves both re-add entry points so they
+cannot drift; do not split them back, and do not extend amount mode to unsaved foods.
