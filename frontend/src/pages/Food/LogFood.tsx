@@ -102,19 +102,30 @@ export default function LogFood() {
     setShowSearchResults(false)
   }
 
-  const handleFoodTap = (food: Food) => {
-    navigate(`/food/log/select/${food.id}?meal=${mealType}${dateQuery}`, { state: originState })
+  /**
+   * Re-adding a saved food — from search or from the recent list — lands on the amount-only
+   * screen: its nutrition is the food's business, so the screen asks how much, when and
+   * which meal instead of offering the food's own details (FF-0101, FF-0142). One helper so
+   * the two taps cannot drift apart. Foods that are not saved yet (OFF/USDA results, barcode
+   * hits) keep the full editor, where correcting the nutrition before the first save is the
+   * whole point of that screen.
+   */
+  const selectSavedFood = (foodId: string | number) => {
+    // Pre-fill the amount from the last time, so the usual case is "same again, tweaked".
+    const history = recentFoods.find((recent) => String(recent.food_id) === String(foodId))
+    const lastAmount = history?.amount && history?.unit
+      ? `&amount=${history.amount}&unit=${encodeURIComponent(history.unit)}`
+      : ''
+    navigate(`/food/log/select?meal=${mealType}${dateQuery}&foodId=${foodId}&mode=amount${lastAmount}`, { state: originState })
   }
+
+  const handleFoodTap = (food: Food) => selectSavedFood(food.id)
 
   const handleHistoryTap = (history: FoodRecent) => {
     // A recent food that is already saved only needs amount/date/meal: its nutrition is
     // the food's, and offering macro inputs made a repeat log feel like editing it (FF-0101).
     if (history.food_id) {
-      // Pre-fill the amount from the last time, so the usual case is "same again, tweaked".
-      const lastAmount = history.amount && history.unit
-        ? `&amount=${history.amount}&unit=${encodeURIComponent(history.unit)}`
-        : ''
-      navigate(`/food/log/select?meal=${mealType}${dateQuery}&foodId=${history.food_id}&mode=amount${lastAmount}`, { state: originState })
+      selectSavedFood(history.food_id)
       return
     }
     const foodIdParam = ''
