@@ -61,7 +61,7 @@ it('opens a saved search result on the pared-down re-add screen (FF-0142)', asyn
   expect(screen.queryByLabelText(/Food Name/)).not.toBeInTheDocument()
   expect(screen.queryByLabelText(/Brand/)).not.toBeInTheDocument()
   expect(screen.queryByLabelText(/Barcode/)).not.toBeInTheDocument()
-  expect(screen.getByText(/To edit the food itself/)).toBeInTheDocument()
+  expect(screen.getByText(/Food details on a diary entry/)).toBeInTheDocument()
   expect(await screen.findByLabelText('Amount eaten amount')).toBeInTheDocument()
 })
 

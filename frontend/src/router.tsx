@@ -5,7 +5,7 @@ import Register from './pages/Auth/Register'
 import Dashboard from './pages/Dashboard'
 import { Weight, LogWeight, WeightHistory, EditWeight, WeightLogView } from './pages/Weight'
 import { Exercise, ExerciseLibrary, LogExercise } from './pages/Exercise'
-import { DailyFood, LogFood, CustomFoods, PhotoLog, FoodLogSelect, EditFoodLog, EditFoodDetails } from './pages/Food'
+import { DailyFood, LogFood, CustomFoods, PhotoLog, FoodLogSelect, EditFoodLog, EditFoodDetails, EditFood } from './pages/Food'
 import { Meals, UploadPhoto, PhotoGallery } from './pages/Meals'
 import Profile from './pages/Profile'
 import AuthGuard from './components/layout/AuthGuard'
@@ -172,6 +172,15 @@ export const router = createBrowserRouter([
         element: (
           <AuthGuard>
             <CustomFoods />
+          </AuthGuard>
+        ),
+      },
+      {
+        // A saved food's own details, edited without logging anything (FF-0143).
+        path: 'food/:foodId/edit',
+        element: (
+          <AuthGuard>
+            <EditFood />
           </AuthGuard>
         ),
       },

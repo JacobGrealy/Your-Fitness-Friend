@@ -393,6 +393,72 @@ def create_food():
     }), 201
 
 
+@bp.route('/<int:food_id>', methods=['PUT'])
+@login_required
+def update_food(food_id):
+    """Edit one of the user's own foods, without logging anything (FF-0143).
+
+    Changing a food's details used to be a side effect of logging it: the old full
+    editor submitted createFood with the food id and this record was rewritten on
+    the way past. The re-add screen now opens a food-only editor instead, so fixing
+    macros is a deliberate act that leaves past diary entries' snapshots alone.
+
+    Fields are optional; only the ones supplied are written. A blank barcode means
+    "leave the existing code alone", never "delete it" (FF-0081).
+    """
+    data = request.get_json()
+    if not data:
+        return jsonify({'error': 'No data provided'}), 400
+
+    food = Food.query.filter_by(id=food_id, user_id=current_user.id).first()
+    if not food:
+        return jsonify({'error': 'Food not found'}), 404
+
+    if 'name' in data:
+        name = data.get('name')
+        if not isinstance(name, str) or not name.strip():
+            return jsonify({'error': 'name is required'}), 400
+        food.name = name.strip()
+
+    if data.get('calories') is not None:
+        try:
+            calories = int(data['calories'])
+            if calories <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return jsonify({'error': 'calories must be a positive integer'}), 400
+        food.calories = calories
+
+    for field in ('protein_g', 'carbs_g', 'fat_g'):
+        if data.get(field) is None:
+            continue
+        try:
+            value = float(data[field])
+        except (TypeError, ValueError):
+            return jsonify({'error': f'{field} must be a number'}), 400
+        if value < 0:
+            return jsonify({'error': f'{field} must not be negative'}), 400
+        setattr(food, field, value)
+
+    if 'brand' in data:
+        brand = data['brand']
+        food.brand = brand.strip() if isinstance(brand, str) and brand.strip() else None
+    if 'barcode_id' in data:
+        cleaned = _clean_barcode(data['barcode_id'])
+        if cleaned is not None:
+            food.barcode_id = cleaned
+
+    if any(key in data for key in ('serving_size', 'serving_amount', 'serving_unit')):
+        try:
+            apply_reference(food, data)
+        except (TypeError, ValueError) as exc:
+            db.session.rollback()
+            return jsonify({'error': str(exc)}), 400
+
+    db.session.commit()
+    return jsonify(food.to_dict()), 200
+
+
 @bp.route('/<int:food_id>', methods=['DELETE'])
 @login_required
 def delete_food(food_id):
