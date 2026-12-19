@@ -37,6 +37,7 @@ jest.mock('@/components/food/BarcodeLookupModal', () => ({ __esModule: true, def
 const selectScreen = (url: string) => render(
   <MemoryRouter initialEntries={[url]}><Routes>
     <Route path="/food/log/select" element={<FoodLogSelect />} />
+    <Route path="/food/:foodId/edit" element={<div>Food editor</div>} />
     <Route path="/dashboard" element={<div>Home</div>} />
   </Routes></MemoryRouter>
 )
@@ -64,6 +65,22 @@ describe('amount-only logging for a saved food (FF-0101)', () => {
     expect(dateInput).toBeInTheDocument()
     expect(dateInput.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(screen.getByRole('button', { name: 'Dinner' })).toBeInTheDocument()
+  })
+
+  it('opens the food-only editor from the food card (FF-0143)', async () => {
+    selectScreen('/food/log/select?meal=lunch&foodId=apple&mode=amount')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Apple' }))
+    expect(await screen.findByText('Food editor')).toBeInTheDocument()
+  })
+
+  it('offers no edit link on the full food form', async () => {
+    selectScreen('/food/log/select?foodId=apple')
+
+    // The full editor is the place where details are editable inline, so it needs no
+    // separate edit link - but the amount-only card's button must not leak into it.
+    expect(await screen.findByPlaceholderText('e.g. Banana')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument()
   })
 
   it('logs the changed amount without touching the saved food', async () => {

@@ -311,6 +311,9 @@ export default function FoodLogSelect() {
   }
 
   const displayName = selectedFood?.name || food_name || 'Unnamed Food'
+  // The re-add screen's food card opens a food-only editor (FF-0143). External drafts
+  // have no saved record to edit, and neither does a food that has since been deleted.
+  const editableFood = !externalFood && selectedFood ? selectedFood : null
 
   return (
     <div className="bg-[#f2f2f2]">
@@ -371,9 +374,27 @@ export default function FoodLogSelect() {
 
         {amountOnly ? (
           <div className="bg-white rounded-lg p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Food</p>
-            <p className="text-lg font-bold text-mfp-text mt-1">{foodName}</p>
-            {brandName && <p className="text-sm text-[#757575]">{brandName}</p>}
+            {editableFood ? (
+              <button
+                type="button"
+                onClick={() => navigate(`/food/${editableFood.id}/edit`)}
+                aria-label={`Edit ${foodName}`}
+                className="w-full flex items-start justify-between gap-2 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#757575]">Food</span>
+                  <span className="block text-lg font-bold text-mfp-text mt-1">{foodName}</span>
+                  {brandName && <span className="block text-sm text-[#757575]">{brandName}</span>}
+                </span>
+                <span className="text-sm text-[#185ADB] whitespace-nowrap">Edit ›</span>
+              </button>
+            ) : (
+              <>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Food</p>
+                <p className="text-lg font-bold text-mfp-text mt-1">{foodName}</p>
+                {brandName && <p className="text-sm text-[#757575]">{brandName}</p>}
+              </>
+            )}
             <p className="text-sm text-[#757575] mt-2">
               {formatNumber(Number(calories))} cal
               {referenceAmount ? ` per ${referenceAmount} ${referenceUnit}` : ' per serving'}
@@ -381,7 +402,7 @@ export default function FoodLogSelect() {
               {' · '}C {formatNumber(Number(watch('carbs_g')))}
               {' · '}F {formatNumber(Number(watch('fat_g')))}
             </p>
-            <p className="text-xs text-[#757575] mt-2">Change the amount below. To edit the food itself, use Food details on a diary entry.</p>
+            <p className="text-xs text-[#757575] mt-2">Change the amount below. To fix the food itself, tap Edit above or use Food details on a diary entry.</p>
           </div>
         ) : (
           <>

@@ -14,6 +14,11 @@ export const foodApi = {
     api.get<Food>(`/food/${id}`).then(res => res.data),
   createFood: (data: FoodCreate) =>
     api.post<Food>('/food', data).then(res => res.data),
+  /** Edit a saved food's own details; logs nothing (FF-0143). */
+  updateFood: (
+    id: string,
+    data: Partial<FoodCreate> & { brand?: string | null; barcode_id?: string | null }
+  ) => api.put<Food>(`/food/${id}`, data).then(res => res.data),
   deleteFood: (id: string) =>
     api.delete<{ message: string; id: number; logs_kept: number }>(`/food/${id}`).then(res => res.data),
 

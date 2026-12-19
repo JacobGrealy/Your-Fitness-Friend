@@ -27,6 +27,10 @@ interface FoodState {
   fetchDailyTotals: (date?: string) => Promise<void>
   fetchMacroGoals: () => Promise<void>
   createFood: (data: FoodCreate) => Promise<Food>
+  updateFood: (
+    id: string,
+    data: Partial<FoodCreate> & { brand?: string | null; barcode_id?: string | null }
+  ) => Promise<Food>
   copyMeal: (
     from: { date: string; mealType: MealType },
     to: { date: string; mealType: MealType; label: string }
@@ -143,6 +147,23 @@ export const useFoodStore = create<FoodState>(withPendingRequests<FoodState>((se
         error: error.response?.data?.message || 'Failed to add food',
       })
       useUIStore.getState().showToast(error.response?.data?.message || 'Failed to add food', 'error')
+      throw error
+    }
+  },
+
+  // Editing a saved food is its own act (FF-0143): no log is written, and the list is
+  // refreshed so the screen the edit was opened from shows the corrected values.
+  updateFood: async (id, data) => {
+    set({ error: null })
+    try {
+      const updated = await foodApi.updateFood(id, data)
+      await get().fetchFoods()
+      useUIStore.getState().showToast('Food updated', 'success')
+      return updated
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.response?.data?.message || 'Failed to update food'
+      set({ error: message })
+      useUIStore.getState().showToast(message, 'error')
       throw error
     }
   },
