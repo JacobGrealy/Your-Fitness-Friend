@@ -1296,3 +1296,15 @@ correcting the nutrition before the first save is the point. Editing a saved foo
 stays a deliberate act from a diary entry ("Food details"), never a side effect of logging it
 again. One navigation helper (`selectSavedFood`) serves both re-add entry points so they
 cannot drift; do not split them back, and do not extend amount mode to unsaved foods.
+
+## FF-0143 — Editing a saved food edits the food, never the diary
+
+A saved food's own details (name, brand, macros per serving, serving reference, barcode)
+have their own editor at /food/:foodId/edit, reached from the re-add screen's food card.
+Saving writes PUT /api/food/<id> and nothing else: no diary entry is created, and past
+entries keep their nutrition snapshot. The old conflation — submitting the full re-add
+editor silently rewriting the saved food through create_food's food_id branch — is no longer
+the sanctioned path. Known leftover, deliberately not bundled here: a barcode hit on an
+already-saved food still opens the full editor and rewrites the food on submit; the coherent
+rule ("a food that already exists is re-added from any surface") would send barcode hits for
+saved foods to the amount-only screen instead.

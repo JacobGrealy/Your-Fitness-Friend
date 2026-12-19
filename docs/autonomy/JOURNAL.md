@@ -2641,3 +2641,30 @@ layout, uploads, tooling. Browser probe (390x740, /api/** mocked): both the sear
 the recent tap land on the read-only card with amount prefilled from the last log; no
 nutrition inputs on either. Static assets only — no restart. Build index-DaAQReoU.js,
 commits ec62b34 -> 19efe4e -> 2ec8f93.
+
+## FF-0143 — The re-add screen's food card opens a food-only editor
+
+Owner: "I think clicking on the food at the top should open an edit view of the food",
+choosing the FOOD card as the tap target and edit-only-then-log as the semantics. Before
+this ticket the only way to change a saved food's details was a side effect of logging:
+the old full editor submitted createFood with the food id and create_food's food_id branch
+rewrote the Food record on the way past.
+
+Backend: `PUT /api/food/<id>` in app/routes/food_routes.py — user-scoped, optional fields,
+create_food's validation (positive integer calories, non-negative macros), `_clean_barcode`
+so a blank never deletes a scanned code (FF-0081), `apply_reference` for the serving. 404 for
+someone else's food, 401 unauthenticated, and nothing is logged: tests/test_update_food.py
+asserts the diary stays empty after an edit.
+
+Frontend: new `/food/:foodId/edit` page (frontend/src/pages/Food/EditFood.tsx) with the
+food's own fields; saving goes through foodStore.updateFood and navigates back. FoodLogSelect's
+amount-only food card is now that link (`Edit ›`), and the hint reads "tap Edit above or use
+Food details on a diary entry". External drafts and deleted foods show no link.
+
+Gates: ./scripts/gates.sh green — 509 backend, 577 frontend across 95 suites, tsc, smoke,
+layout, uploads, tooling. Browser probe: card -> editor -> corrected calories -> back on the
+re-add screen showing 95 cal, one PUT, zero log writes.
+Backend code changed, and the passwordless sudoers drop-in is still not installed, so the
+gunicorn worker is **awaiting restart**: the frontend bundle (index-D69zsVZc.js) is live but
+PUT /api/food/<id> answers 405 until `sudo systemctl restart fitnessfriend` runs.
+Commits 6f1fa41 -> 270ac75 -> bd6dab1.
